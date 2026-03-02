@@ -1,0 +1,2 @@
+# This file exists to keep the uploads directory in git
+# Actual uploaded files are ignored via .gitignore

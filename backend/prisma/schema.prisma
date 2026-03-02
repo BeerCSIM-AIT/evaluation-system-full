@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int         @id @default(autoincrement())
+  name          String
+  email         String      @unique
+  passwordHash  String
+  role          Role
+  departmentId  Int?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  evaluatorAssignments Assignment[] @relation("Evaluator")
+  evaluateeAssignments Assignment[] @relation("Evaluatee")
+  evidences            Evidence[]
+}
+
+model Department {
+  id    Int    @id @default(autoincrement())
+  name  String
+  users User[]
+}
+
+model Evaluation {
+  id          Int              @id @default(autoincrement())
+  name        String
+  startAt     DateTime
+  endAt       DateTime
+  status      EvaluationStatus @default(DRAFT)
+  topics      Topic[]
+  assignments Assignment[]
+  createdAt   DateTime         @default(now())
+}
+
+model Topic {
+  id           Int        @id @default(autoincrement())
+  evaluationId Int
+  name         String
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  indicators   Indicator[]
+}
+
+model Indicator {
+  id              Int           @id @default(autoincrement())
+  topicId         Int
+  name            String
+  type            IndicatorType
+  weight          Float
+  requireEvidence Boolean       @default(false)
+  topic           Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  evidences       Evidence[]
+  results         EvaluationResult[]
+}
+
+model Assignment {
+  id           Int        @id @default(autoincrement())
+  evaluationId Int
+  evaluatorId  Int
+  evaluateeId  Int
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  evaluator    User       @relation("Evaluator", fields: [evaluatorId], references: [id])
+  evaluatee    User       @relation("Evaluatee", fields: [evaluateeId], references: [id])
+  results      EvaluationResult[]
+  createdAt    DateTime   @default(now())
+
+  @@unique([evaluationId, evaluatorId, evaluateeId])
+}
+
+model Evidence {
+  id          Int       @id @default(autoincrement())
+  indicatorId Int
+  evaluateeId Int
+  filePath    String
+  originalName String
+  mimeType    String
+  sizeBytes   Int
+  createdAt   DateTime  @default(now())
+  indicator   Indicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  evaluatee   User      @relation(fields: [evaluateeId], references: [id])
+
+  @@unique([indicatorId, evaluateeId])
+}
+
+model EvaluationResult {
+  id           Int       @id @default(autoincrement())
+  assignmentId Int
+  indicatorId  Int
+  score        Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  indicator    Indicator  @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, indicatorId])
+}
+
+enum Role {
+  ADMIN
+  EVALUATOR
+  EVALUATEE
+}
+
+enum IndicatorType {
+  SCALE_1_4
+  YES_NO
+}
+
+enum EvaluationStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}

@@ -1,0 +1,523 @@
+{
+  "info": {
+    "name": "ระบบประเมินผลบุคลากร API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "evaluator_token",
+      "value": ""
+    },
+    {
+      "key": "evaluatee_token",
+      "value": ""
+    },
+    {
+      "key": "evaluation_id",
+      "value": "1"
+    },
+    {
+      "key": "topic_id",
+      "value": "1"
+    },
+    {
+      "key": "indicator_id",
+      "value": "1"
+    },
+    {
+      "key": "assignment_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('admin_token', pm.response.json().token)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"admin@eval.com\",\"password\":\"admin123\"}"
+            }
+          }
+        },
+        {
+          "name": "Login (Evaluator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('evaluator_token', pm.response.json().token)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"evaluator@eval.com\",\"password\":\"evaluator123\"}"
+            }
+          }
+        },
+        {
+          "name": "Login (Evaluatee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('evaluatee_token', pm.response.json().token)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"evaluatee@eval.com\",\"password\":\"evaluatee123\"}"
+            }
+          }
+        },
+        {
+          "name": "GET /me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Admin — Evaluations",
+      "item": [
+        {
+          "name": "GET All Evaluations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/evaluations"
+          }
+        },
+        {
+          "name": "POST Create Evaluation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/evaluations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"การประเมินใหม่\",\"startAt\":\"2025-01-01\",\"endAt\":\"2025-12-31\",\"status\":\"DRAFT\"}"
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Evaluation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/evaluations/{{evaluation_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"OPEN\"}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Evaluation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/evaluations/{{evaluation_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin — Topics & Indicators",
+      "item": [
+        {
+          "name": "POST Create Topic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/evaluations/{{evaluation_id}}/topics",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"หัวข้อทดสอบ\"}"
+            }
+          }
+        },
+        {
+          "name": "POST Create Indicator (SCALE_1_4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/topics/{{topic_id}}/indicators",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"คุณภาพงาน\",\"type\":\"SCALE_1_4\",\"weight\":50,\"requireEvidence\":true}"
+            }
+          }
+        },
+        {
+          "name": "POST Create Indicator (YES_NO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/topics/{{topic_id}}/indicators",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"ตรงเวลา\",\"type\":\"YES_NO\",\"weight\":50,\"requireEvidence\":false}"
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Indicator",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/indicators/{{indicator_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"คุณภาพงาน (แก้ไข)\"}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Indicator",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/indicators/{{indicator_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin — Assignments",
+      "item": [
+        {
+          "name": "GET All Assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/assignments"
+          }
+        },
+        {
+          "name": "POST Create Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"evaluationId\":1,\"evaluatorId\":2,\"evaluateeId\":3}"
+            }
+          }
+        },
+        {
+          "name": "GET All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/admin/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Evaluatee — Evidence",
+      "item": [
+        {
+          "name": "GET My Evaluations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluatee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/me/evaluations"
+          }
+        },
+        {
+          "name": "GET My Evaluation Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluatee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/me/evaluations/{{evaluation_id}}"
+          }
+        },
+        {
+          "name": "POST Upload Evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluatee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/me/evaluations/{{evaluation_id}}/evidence",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "indicatorId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/your/file.pdf"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Evaluator — Scoring",
+      "item": [
+        {
+          "name": "GET My Assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluator_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/evaluator/assignments"
+          }
+        },
+        {
+          "name": "GET Assignment Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluator_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/evaluator/assignments/{{assignment_id}}"
+          }
+        },
+        {
+          "name": "POST Submit Scores",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluator_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/evaluator/assignments/{{assignment_id}}/score",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scores\":[{\"indicatorId\":1,\"score\":4},{\"indicatorId\":2,\"score\":3},{\"indicatorId\":3,\"score\":1},{\"indicatorId\":4,\"score\":0}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Reports",
+      "item": [
+        {
+          "name": "GET Evaluation Results (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/reports/evaluation/{{evaluation_id}}/result"
+          }
+        },
+        {
+          "name": "GET Assignment Result (Evaluator)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluator_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/reports/evaluation/{{evaluation_id}}/assignment/{{assignment_id}}/result"
+          }
+        },
+        {
+          "name": "GET My Result (Evaluatee)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{evaluatee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/reports/evaluation/{{evaluation_id}}/assignment/{{assignment_id}}/result"
+          }
+        }
+      ]
+    }
+  ]
+}
